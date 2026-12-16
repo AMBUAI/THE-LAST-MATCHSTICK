@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070a12">
+<meta name="description" content="The Last Matchstick — a beautiful atmospheric survival arcade game. One little flame. One endless darkness.">
+<title>The Last Matchstick</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Last Match">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app">
+  <canvas id="game" aria-label="The Last Matchstick game field"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud hidden" aria-live="polite">
+    <div class="hud-top">
+      <button id="btnPause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (Esc)">
+        <span class="pause-glyph">II</span>
+      </button>
+      <div class="flame-meter" role="progressbar" aria-label="Flame health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+        <span id="meterLabel" class="meter-label">FLAME</span>
+      </div>
+      <div class="score-block">
+        <span id="scoreValue" class="score-value">0</span>
+        <span id="timeValue" class="time-value">00:00</span>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div id="dangerLabel" class="danger-label"></div>
+      <div class="hint" id="hint">Move the shield toward the danger</div>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <section id="screen-loading" class="screen screen-loading">
+    <div class="brand">
+      <div class="brand-flame" aria-hidden="true"></div>
+      <h1 class="title">THE LAST<br>MATCHSTICK</h1>
+      <p class="tagline">One little flame. One endless darkness.</p>
+    </div>
+    <div class="loader" role="status"><div class="loader-fill" id="loaderFill"></div></div>
+    <p class="loader-text" id="loaderText">Gathering the last embers…</p>
+  </section>
+
+  <!-- ============ INTRO / STORY ============ -->
+  <section id="screen-intro" class="screen screen-intro hidden">
+    <div class="intro-stage">
+      <div class="match-strike" id="matchStrike" aria-hidden="true">
+        <div class="strike-stick"></div>
+        <div class="strike-flame"></div>
+      </div>
+      <p class="story-line" id="story1">Once, this world was full of light.</p>
+      <p class="story-line" id="story2">Now, there is only one left.</p>
+    </div>
+    <button id="btnIntroContinue" class="btn btn-ghost hidden" type="button">Continue</button>
+    <button id="btnIntroSkip" class="link-btn" type="button">Skip</button>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section id="screen-menu" class="screen screen-menu hidden">
+    <div class="menu-inner">
+      <div class="menu-head">
+        <div class="brand-flame small" aria-hidden="true"></div>
+        <h1 class="title compact">THE LAST MATCHSTICK</h1>
+        <p class="tagline">One little flame. One endless darkness.</p>
+        <p class="best-line">Best survival <strong id="bestTimeMenu">00:00</strong></p>
+      </div>
+      <nav class="menu-actions" aria-label="Main menu">
+        <button id="btnNewRun" class="btn btn-primary" type="button">Light the match</button>
+        <button id="btnContinue" class="btn hidden" type="button">Continue last run</button>
+        <button id="btnEnvironments" class="btn" type="button">Environments</button>
+        <button id="btnHowTo" class="btn" type="button">How to play</button>
+        <button id="btnSettings" class="btn" type="button">Settings</button>
+      </nav>
+      <p class="menu-foot">Survive. The darkness is patient.</p>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE ============ -->
+  <section id="screen-pause" class="screen screen-modal hidden">
+    <div class="panel">
+      <h2 class="panel-title">Paused</h2>
+      <p class="panel-sub">The flame waits, but the dark does not sleep.</p>
+      <div class="panel-actions">
+        <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
+        <button id="btnPauseRestart" class="btn" type="button">Restart run</button>
+        <button id="btnPauseSettings" class="btn" type="button">Settings</button>
+        <button id="btnPauseQuit" class="btn btn-quiet" type="button">Quit to menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section id="screen-gameover" class="screen screen-modal hidden">
+    <div class="panel">
+      <div class="ember-mark" aria-hidden="true"></div>
+      <h2 class="panel-title">The flame went out</h2>
+      <p id="deathReason" class="panel-sub">Darkness found the last light.</p>
+      <div class="result-grid">
+        <div><span class="result-label">Survived</span><strong id="finalTime" class="result-value">00:00</strong></div>
+        <div><span class="result-label">Score</span><strong id="finalScore" class="result-value">0</strong></div>
+        <div><span class="result-label">Best</span><strong id="finalBest" class="result-value">0</strong></div>
+      </div>
+      <p id="newBest" class="new-best hidden">A new record in the dark.</p>
+      <div class="panel-actions">
+        <button id="btnRetry" class="btn btn-primary" type="button">Strike again</button>
+        <button id="btnGameOverMenu" class="btn" type="button">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MILESTONE / VICTORY ============ -->
+  <section id="screen-victory" class="screen screen-modal hidden">
+    <div class="panel victory-panel">
+      <div class="victory-glow" aria-hidden="true"></div>
+      <h2 class="panel-title" id="victoryTitle">You kept the light alive</h2>
+      <p class="panel-sub" id="victoryText">A new place remembers your flame.</p>
+      <div class="unlock-badge" id="victoryBadge">NEW ENVIRONMENT</div>
+      <div class="panel-actions">
+        <button id="btnVictoryContinue" class="btn btn-primary" type="button">Keep surviving</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENVIRONMENTS ============ -->
+  <section id="screen-environments" class="screen screen-panel hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">Environments</h2>
+      <p class="panel-sub">Each place you endure becomes a home for the flame.</p>
+      <div id="envList" class="env-list"></div>
+      <div class="panel-actions">
+        <button id="btnEnvBack" class="btn" type="button">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <section id="screen-howto" class="screen screen-panel hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">How to play</h2>
+      <p class="panel-sub">Keep the flame alive. That is everything.</p>
+      <div class="howto-grid">
+        <div class="howto-item"><span class="howto-icon">◎</span><h3>Protect</h3><p>Move the cupped hand to the side the danger comes from. It blocks wind, rain and debris that strikes it.</p></div>
+        <div class="howto-item"><span class="howto-icon">◈</span><h3>Anticipate</h3><p>Leaves stir before a gust and the air cools before a cold wave. Watch the sky, not just the flame.</p></div>
+        <div class="howto-item"><span class="howto-icon">✧</span><h3>Recover</h3><p>When nothing touches the flame, it slowly gathers strength again. Give it calm moments.</p></div>
+        <div class="howto-item"><span class="howto-icon">⌁</span><h3>Controls</h3><p>Drag a finger, move the mouse, or use Arrow keys / WASD. Esc or P pauses. R restarts.</p></div>
+      </div>
+      <div class="panel-actions"><button id="btnHowBack" class="btn" type="button">Back</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="screen-settings" class="screen screen-panel hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">Settings</h2>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div><strong>Ambient music</strong><small>A quiet score for the dark</small></div>
+          <button id="setMusic" class="toggle" type="button" role="switch" aria-checked="true"><span></span></button>
+        </div>
+        <div class="setting-row">
+          <div><strong>Sound effects</strong><p class="sr-only">Wind, rain, embers</p><small>Wind, rain, embers</small></div>
+          <button id="setSfx" class="toggle" type="button" role="switch" aria-checked="true"><span></span></button>
+        </div>
+        <div class="setting-row">
+          <div><strong>Reduced motion</strong><small>Fewer particles, gentler effects</small></div>
+          <button id="setMotion" class="toggle" type="button" role="switch" aria-checked="false"><span></span></button>
+        </div>
+        <div class="setting-row column">
+          <div><strong>Difficulty</strong><small>How quickly the darkness presses in</small></div>
+          <div class="segmented" id="difficultyGroup" role="group" aria-label="Difficulty">
+            <button type="button" data-difficulty="gentle">Gentle</button>
+            <button type="button" data-difficulty="normal" class="active">Normal</button>
+            <button type="button" data-difficulty="intense">Intense</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-actions"><button id="btnSettingsBack" class="btn" type="button">Back</button></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</div>
+
+<script src="./js/utils.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/input.js"></script>
+<script src="./js/renderer.js"></script>
+<script src="./js/flame.js"></script>
+<script src="./js/entities.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/game.js"></script>
+<script src="./js/main.js"></script>
+<script>
+  // Service workers require a secure context (https or localhost). The game
+  // still runs normally from file:// — PWA features simply stay dormant there.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
