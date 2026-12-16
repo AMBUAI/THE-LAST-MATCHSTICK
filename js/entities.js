@@ -222,31 +222,43 @@
     for (var i = 0; i < this.debris.length; i++) {
       var e = this.debris[i];
       var a = U.clamp(1 - e.life / e.max, 0, 1);
-      c.save(); c.globalAlpha = a * (e.leaf ? 0.75 : 0.5); c.translate(e.x, e.y); c.rotate(e.rot);
+      c.save(); c.globalAlpha = a * (e.leaf ? 0.85 : 0.55); c.translate(e.x, e.y); c.rotate(e.rot);
       if (e.leaf) {
-        c.fillStyle = 'rgba(150,110,55,0.8)';
-        c.beginPath(); c.ellipse(0, 0, e.r * 1.5, e.r * 0.6, 0, 0, U.TAU); c.fill();
-        c.strokeStyle = 'rgba(90,60,30,0.7)'; c.lineWidth = 0.7;
-        c.beginPath(); c.moveTo(-e.r * 1.4, 0); c.lineTo(e.r * 1.4, 0); c.stroke();
+        var lr = e.r * 1.65, lw = e.r * 0.72;
+        c.fillStyle = '#a87842';
+        c.beginPath();
+        c.moveTo(-lr, 0);
+        c.quadraticCurveTo(0, -lw, lr, 0);
+        c.quadraticCurveTo(0, lw, -lr, 0);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = 'rgba(65,40,18,0.75)'; c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(-lr * 0.9, 0); c.lineTo(lr * 0.9, 0); c.stroke();
       } else {
-        c.fillStyle = '#9aa2ab'; c.beginPath(); c.arc(0, 0, e.r, 0, U.TAU); c.fill();
+        c.fillStyle = 'rgba(180,190,205,0.85)';
+        c.beginPath(); c.arc(0, 0, e.r, 0, U.TAU); c.fill();
       }
       c.restore();
     }
     c.globalAlpha = 1;
 
-    // rain droplets with motion trails
+    // rain droplets with motion trails and specular highlights
     c.lineCap = 'round';
     for (var k = 0; k < this.droplets.length; k++) {
       var p = this.droplets[k];
       var ang = Math.atan2(p.vy, p.vx);
-      var tx = p.x - Math.cos(ang) * p.trail * U.clamp(p.vy / 400, 0.2, 1);
-      var ty = p.y - Math.sin(ang) * p.trail * U.clamp(p.vy / 400, 0.2, 1);
-      c.strokeStyle = p.heavy ? 'rgba(180,225,255,0.32)' : 'rgba(170,210,240,0.2)';
-      c.lineWidth = p.r * 0.9;
+      var trailLen = p.trail * U.clamp(p.vy / 380, 0.25, 1.15);
+      var tx = p.x - Math.cos(ang) * trailLen;
+      var ty = p.y - Math.sin(ang) * trailLen;
+      c.strokeStyle = p.heavy ? 'rgba(180,225,255,0.36)' : 'rgba(170,210,240,0.22)';
+      c.lineWidth = p.r * 0.85;
       c.beginPath(); c.moveTo(tx, ty); c.lineTo(p.x, p.y); c.stroke();
-      c.fillStyle = p.heavy ? 'rgba(205,238,255,0.8)' : 'rgba(185,220,245,0.72)';
-      c.beginPath(); c.ellipse(p.x, p.y, p.r * 0.75, p.r * 1.25, ang - Math.PI / 2, 0, U.TAU); c.fill();
+
+      c.fillStyle = p.heavy ? 'rgba(210,240,255,0.88)' : 'rgba(185,220,245,0.78)';
+      c.beginPath(); c.ellipse(p.x, p.y, p.r * 0.72, p.r * 1.35, ang - Math.PI / 2, 0, U.TAU); c.fill();
+
+      c.fillStyle = 'rgba(255,255,255,0.65)';
+      c.beginPath(); c.arc(p.x - p.r * 0.18, p.y + p.r * 0.25, Math.max(0.6, p.r * 0.24), 0, U.TAU); c.fill();
     }
     c.lineCap = 'butt';
 

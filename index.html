@@ -6,14 +6,10 @@
 <meta name="theme-color" content="#070a12">
 <meta name="description" content="The Last Matchstick — a beautiful atmospheric survival arcade game. One little flame. One endless darkness.">
 <title>The Last Matchstick</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Last Match">
-<link rel="stylesheet" href="./styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div id="app" class="app">
@@ -67,6 +63,14 @@
 
   <!-- ============ MENU ============ -->
   <section id="screen-menu" class="screen screen-menu hidden">
+    <button id="btnFullscreen" class="icon-btn menu-fullscreen-btn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">
+      <svg class="fs-icon fs-enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+      </svg>
+    </button>
     <div class="menu-inner">
       <div class="menu-head">
         <div class="brand-flame small" aria-hidden="true"></div>
@@ -82,6 +86,7 @@
         <button id="btnSettings" class="btn" type="button">Settings</button>
       </nav>
       <p class="menu-foot">Survive. The darkness is patient.</p>
+      <p class="menu-credit">DEVELOPED BY PRAKALP STUDIOS</p>
     </div>
   </section>
 
@@ -191,25 +196,14 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 </div>
 
-<script src="./js/utils.js"></script>
-<script src="./js/audio.js"></script>
-<script src="./js/input.js"></script>
-<script src="./js/renderer.js"></script>
-<script src="./js/flame.js"></script>
-<script src="./js/entities.js"></script>
-<script src="./js/ui.js"></script>
-<script src="./js/game.js"></script>
-<script src="./js/main.js"></script>
-<script>
-  // Service workers require a secure context (https or localhost). The game
-  // still runs normally from file:// — PWA features simply stay dormant there.
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
-        console.warn('Service worker registration failed:', err);
-      });
-    });
-  }
-</script>
+<script src="/js/utils.js"></script>
+<script src="/js/audio.js"></script>
+<script src="/js/input.js"></script>
+<script src="/js/renderer.js"></script>
+<script src="/js/flame.js"></script>
+<script src="/js/entities.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/game.js"></script>
+<script src="/js/main.js"></script>
 </body>
 </html>

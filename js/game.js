@@ -119,7 +119,9 @@
   };
 
   Game.prototype.resize = function () {
-    var w = global.innerWidth, h = global.innerHeight;
+    var rect = TLM.Renderer.canvas ? TLM.Renderer.canvas.getBoundingClientRect() : null;
+    var w = Math.max(1, Math.round((rect && rect.width) || global.innerWidth || 320));
+    var h = Math.max(1, Math.round((rect && rect.height) || global.innerHeight || 480));
     var dpr = global.devicePixelRatio || 1;
     TLM.Renderer.resize(w, h, dpr);
     this.flame.x = w * 0.5;
@@ -473,6 +475,7 @@
     var c = TLM.Renderer.ctx;
     c.save();
     if (this.shake > 0.05) c.translate(U.rand(-this.shake, this.shake), U.rand(-this.shake, this.shake));
+    TLM.Renderer.drawFlameLight(this.flame, this.time, this.settings.reduced);
     TLM.Renderer.drawShadow(this.entities.shadow);
     this.entities.draw(c, this.time);
     this.flame.draw(c, this.time, this.settings.reduced);

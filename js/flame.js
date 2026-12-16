@@ -21,7 +21,9 @@
     this.blink = 0;
     this.blinkTimer = U.rand(2, 5);
     this.smoke = [];
+    this.embers = [];
     this.smokeClock = 0;
+    this.emberClock = 0;
     this.extinguishTime = 0;
   }
 
@@ -29,7 +31,8 @@
     this.x = x; this.y = y;
     this.health = 100;
     this.flicker = 0; this.hurtFlash = 0; this.bob = 0;
-    this.smoke.length = 0; this.smokeClock = 0; this.extinguishTime = 0;
+    this.smoke.length = 0; this.embers.length = 0;
+    this.smokeClock = 0; this.emberClock = 0; this.extinguishTime = 0;
   };
 
   Flame.prototype.state = function () {
@@ -82,18 +85,55 @@
       s.vy *= (1 - dt * 0.25);
       if (s.life >= s.max) this.smoke.splice(i, 1);
     }
+
+    // subtle ascending golden ember sparks when burning
+    var emberRate = st === 'extinguished' ? 0 : (st === 'healthy' ? 4.2 : 1.6);
+    if (reduced) emberRate *= 0.4;
+    this.emberClock += dt * emberRate;
+    while (this.emberClock >= 1) {
+      this.emberClock -= 1;
+      if (this.embers.length > (reduced ? 6 : 16)) break;
+      this.embers.push({
+        x: this.x + U.rand(-4, 4), y: this.y - 18 - U.rand(0, 10),
+        vx: U.rand(-9, 9), vy: -U.rand(26, 48),
+        life: 0, max: U.rand(0.65, 1.35), r: U.rand(0.8, 1.8), seed: U.rand(0, 10)
+      });
+    }
+    for (var j = this.embers.length - 1; j >= 0; j--) {
+      var em = this.embers[j];
+      em.life += dt;
+      em.x += (em.vx + Math.sin(time * 3.1 + em.seed) * 10) * dt;
+      em.y += em.vy * dt;
+      em.vy *= (1 - dt * 0.35);
+      if (em.life >= em.max) this.embers.splice(j, 1);
+    }
   };
 
   Flame.prototype.drawSmoke = function (c) {
     for (var i = 0; i < this.smoke.length; i++) {
       var s = this.smoke[i], p = s.life / s.max;
-      c.globalAlpha = (1 - p) * 0.22;
+      c.globalAlpha = (1 - p) * 0.24;
       c.fillStyle = '#aab3c0';
       c.beginPath();
       c.arc(s.x, s.y, s.r + p * 9, 0, U.TAU);
       c.fill();
     }
     c.globalAlpha = 1;
+  };
+
+  Flame.prototype.drawEmbers = function (c) {
+    if (!this.embers.length) return;
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    for (var i = 0; i < this.embers.length; i++) {
+      var em = this.embers[i], p = em.life / em.max;
+      c.globalAlpha = (1 - p) * 0.78;
+      c.fillStyle = p < 0.4 ? '#ffe8a3' : '#ff8c3a';
+      c.beginPath();
+      c.arc(em.x, em.y, em.r * (1 - p * 0.45), 0, U.TAU);
+      c.fill();
+    }
+    c.restore();
   };
 
   // Draw the flame + matchstick. Called with the world transform already set.
@@ -106,14 +146,17 @@
     this.drawSmoke(c);
 
     if (st !== 'extinguished') {
-      // halo
-      var haloR = (34 + h * 58) * (1 + f * 0.06);
-      c.fillStyle = radial(c, x, y - 12, haloR, [
-        [0, 'rgba(255,180,80,' + (0.16 + h * 0.16) + ')'],
-        [0.4, 'rgba(255,130,45,' + (0.06 + h * 0.07) + ')'],
-        [1, 'rgba(255,110,40,0)']
+      // soft warm atmospheric bloom around the flame
+      c.save();
+      c.globalCompositeOperation = 'screen';
+      var haloR = (42 + h * 72) * (1 + f * 0.06);
+      c.fillStyle = radial(c, x, y - 14, haloR, [
+        [0, 'rgba(255,195,95,' + (0.24 + h * 0.2) + ')'],
+        [0.38, 'rgba(255,130,45,' + (0.09 + h * 0.09) + ')'],
+        [1, 'rgba(255,100,30,0)']
       ]);
-      c.beginPath(); c.arc(x, y - 12, haloR, 0, U.TAU); c.fill();
+      c.beginPath(); c.arc(x, y - 14, haloR, 0, U.TAU); c.fill();
+      c.restore();
     }
 
     // matchstick body
@@ -121,22 +164,47 @@
     c.save();
     c.translate(x, y);
     c.rotate(lean * 0.02);
+
+    // soft cast shadow under the stick
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.beginPath(); c.ellipse(0, 47, 10, 3.2, 0, 0, U.TAU); c.fill();
+
     var wood = c.createLinearGradient(-4, 0, 5, 0);
-    wood.addColorStop(0, '#6b4425'); wood.addColorStop(0.45, '#c69760'); wood.addColorStop(1, '#5c3a20');
+    wood.addColorStop(0, '#5a381d');
+    wood.addColorStop(0.32, '#a67643');
+    wood.addColorStop(0.58, '#d5a870');
+    wood.addColorStop(1, '#4c2f19');
     c.fillStyle = wood;
     c.beginPath();
-    c.moveTo(-3.2, -2); c.lineTo(3.2, -2); c.lineTo(2.4, 46); c.lineTo(-2, 46); c.closePath(); c.fill();
-    // burnt tip
-    var tipColor = st === 'extinguished' ? '#241712' : '#7a2b12';
+    c.moveTo(-3.4, -2); c.lineTo(3.4, -2); c.lineTo(2.5, 46); c.lineTo(-2.1, 46); c.closePath(); c.fill();
+
+    // subtle warm rim highlight on top of stick
+    if (st !== 'extinguished') {
+      c.strokeStyle = 'rgba(255,205,120,' + (0.2 + h * 0.35) + ')';
+      c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(-1.2, 5); c.lineTo(-1, 24); c.stroke();
+    }
+
+    // charred match head & sulfur tip
+    var tipColor = st === 'extinguished' ? '#1c120f' : '#5e2110';
     c.fillStyle = tipColor;
-    c.beginPath(); c.moveTo(-3.2, -2); c.lineTo(3.2, -2); c.lineTo(2.8, 6); c.lineTo(-2.9, 6); c.closePath(); c.fill();
+    c.beginPath();
+    c.ellipse(0, 1.8, 3.8, 4.8, 0, 0, U.TAU);
+    c.fill();
+    // glowing coal rim on match head
+    var emberAlpha = st === 'extinguished' ? Math.max(0, 0.7 - this.extinguishTime * 0.25) : (0.35 + h * 0.45);
+    if (emberAlpha > 0.02) {
+      c.strokeStyle = 'rgba(255,110,40,' + emberAlpha + ')';
+      c.lineWidth = 1.2;
+      c.beginPath(); c.arc(0, 0.5, 3.2, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+    }
     c.restore();
 
     if (st === 'extinguished') return;
 
     // flame size by health
-    var baseH = 16 + h * 26;
-    var baseW = 6 + h * 7;
+    var baseH = 17 + h * 28;
+    var baseW = 6.5 + h * 7.5;
     var tipX = x + f * (5 + (1 - h) * 6);
     var tipY = y - baseH * (1 + f * 0.05);
     var wobble = reduced ? 0.35 : 1;
@@ -149,15 +217,38 @@
       c.closePath();
     }
 
-    // outer
-    var outer = st === 'critical' ? 'rgba(230,70,35,0.85)' : 'rgba(255,120,36,0.9)';
-    flamePath(1, 1, 0, 0); c.fillStyle = outer; c.fill();
-    // mid
-    var mid = st === 'critical' ? 'rgba(255,130,50,0.9)' : 'rgba(255,190,70,0.95)';
-    flamePath(0.68, 0.72, 0, baseH * 0.06); c.fillStyle = mid; c.fill();
-    // core
-    flamePath(0.36, 0.44, 0, baseH * 0.16);
-    c.fillStyle = st === 'critical' ? 'rgba(255,190,110,0.95)' : 'rgba(255,246,196,0.96)'; c.fill();
+    // outer luminous tongue
+    var outerGrad = c.createLinearGradient(x, tipY, x, y + 2);
+    if (st === 'critical') {
+      outerGrad.addColorStop(0, 'rgba(220,55,25,0.88)');
+      outerGrad.addColorStop(1, 'rgba(170,35,18,0.92)');
+    } else {
+      outerGrad.addColorStop(0, 'rgba(255,110,32,0.9)');
+      outerGrad.addColorStop(0.65, 'rgba(255,145,45,0.94)');
+      outerGrad.addColorStop(1, 'rgba(220,75,28,0.92)');
+    }
+    flamePath(1, 1, 0, 0); c.fillStyle = outerGrad; c.fill();
+
+    // mid golden body
+    var midGrad = c.createLinearGradient(x, tipY + baseH * 0.22, x, y + 2);
+    if (st === 'critical') {
+      midGrad.addColorStop(0, 'rgba(255,140,55,0.94)');
+      midGrad.addColorStop(1, 'rgba(235,85,30,0.9)');
+    } else {
+      midGrad.addColorStop(0, 'rgba(255,212,92,0.96)');
+      midGrad.addColorStop(1, 'rgba(255,155,48,0.95)');
+    }
+    flamePath(0.68, 0.74, 0, baseH * 0.05); c.fillStyle = midGrad; c.fill();
+
+    // incandescent core
+    flamePath(0.38, 0.46, 0, baseH * 0.14);
+    c.fillStyle = st === 'critical' ? 'rgba(255,205,130,0.95)' : 'rgba(255,250,215,0.98)'; c.fill();
+
+    // subtle blue base combustion tint at the wick
+    if (h > 0.35) {
+      c.fillStyle = 'rgba(110,175,255,' + (0.22 * h) + ')';
+      c.beginPath(); c.ellipse(x, y + 0.5, 2.8, 1.8, 0, 0, U.TAU); c.fill();
+    }
 
     // expression: two tiny eyes
     var eyeY = y - baseH * 0.32;
@@ -170,8 +261,8 @@
       c.beginPath(); c.moveTo(x - 4.5, eyeY); c.lineTo(x - 2, eyeY); c.moveTo(x + 2, eyeY); c.lineTo(x + 4.5, eyeY); c.stroke();
     } else {
       c.beginPath(); c.ellipse(x - 3.2, eyeY, 1.35, eyeOpen, 0, 0, U.TAU); c.ellipse(x + 3.2, eyeY, 1.35, eyeOpen, 0, 0, U.TAU); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.8)';
-      c.beginPath(); c.arc(x - 3.5, eyeY - 0.6, 0.45, 0, U.TAU); c.arc(x + 2.9, eyeY - 0.6, 0.45, 0, U.TAU); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      c.beginPath(); c.arc(x - 3.5, eyeY - 0.6, 0.48, 0, U.TAU); c.arc(x + 2.9, eyeY - 0.6, 0.48, 0, U.TAU); c.fill();
     }
     // worried brows
     if (worried > 0.45 && this.blink <= 0) {
@@ -189,6 +280,8 @@
       flamePath(1.06, 1.04, 0, 0); c.fill();
       c.globalAlpha = 1;
     }
+
+    this.drawEmbers(c);
   };
 
   TLM.Flame = Flame;
